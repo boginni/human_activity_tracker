@@ -1,0 +1,12 @@
+[Unit]
+Description=Human Activity Tracker collector
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/share/human_activity_tracker/daemon/bundle/bin/activity_daemon
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

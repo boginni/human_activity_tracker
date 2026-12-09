@@ -1,0 +1,7 @@
+{
+  "uuid": "human-activity-tracker@humanactivitytracker.github.io",
+  "name": "Human Activity Tracker",
+  "description": "Exposes the focused window (app and title) on the session bus for the local activity tracker daemon. Nothing leaves the machine.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "version": 1
+}
