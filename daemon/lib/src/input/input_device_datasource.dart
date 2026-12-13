@@ -1,26 +1,26 @@
 import 'dart:io';
 
-import 'input_device.dart';
+import 'input_device_entity.dart';
 
-final class InputDeviceFinder {
-  const InputDeviceFinder({
+const _keyRepeatEventTypeBit = 1 << 20;
+
+final class InputDeviceDatasource {
+  const InputDeviceDatasource({
     this.devicesListPath = '/proc/bus/input/devices',
     this.eventFolderPath = '/dev/input',
   });
 
-  static const int _keyRepeatEventTypeBit = 1 << 20;
-
   final String devicesListPath;
   final String eventFolderPath;
 
-  Future<List<InputDevice>> findKeyboardsAndMice() async {
+  Future<List<InputDeviceEntity>> findKeyboardsAndMice() async {
     final devicesList = await File(devicesListPath).readAsString();
 
     return parseKeyboardsAndMice(devicesList);
   }
 
-  List<InputDevice> parseKeyboardsAndMice(String devicesList) {
-    final devices = <InputDevice>[];
+  List<InputDeviceEntity> parseKeyboardsAndMice(String devicesList) {
+    final devices = <InputDeviceEntity>[];
 
     for (final deviceBlock in devicesList.split('\n\n')) {
       final lines = deviceBlock.split('\n');
@@ -40,7 +40,10 @@ final class InputDeviceFinder {
 
       if (eventHandler != null && isKeyboardOrMouse) {
         devices.add(
-          InputDevice(name: name, eventPath: '$eventFolderPath/$eventHandler'),
+          InputDeviceEntity(
+            name: name,
+            eventPath: '$eventFolderPath/$eventHandler',
+          ),
         );
       }
     }

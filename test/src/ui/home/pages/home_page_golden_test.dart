@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:golden_toolkit/golden_toolkit.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:human_activity_tracker/src/domain/dto/entities/shortened_url_entity.dart';
-import 'package:human_activity_tracker/src/domain/dto/params/shorten_url_params_entity.dart';
+import 'package:human_activity_tracker/src/domain/environment_settings.dart';
 import 'package:human_activity_tracker/src/domain/repositories/device_runtime_repository.dart';
 import 'package:human_activity_tracker/src/domain/repositories/shorten_url_repository.dart';
 import 'package:human_activity_tracker/src/ui/home/controllers/home_controller.dart';
@@ -119,6 +119,7 @@ void main() async {
               controller: HomeController(
                 shortenUrlRepositoryMock,
                 MockDeviceRuntimeRepository(),
+                const EnvironmentSettings(),
                 store: homeStore,
                 shortenHistoryStore: shortenHistoryStore,
               ),
@@ -132,7 +133,7 @@ void main() async {
         //   () => shortenUrlRepositoryMock.getRecentlyShortenedUrls(),
         // ).called(1);
 
-        expect(homeStore.state, isA<HomeStoreSuccessState>());
+        expect(homeStore.state, isA<HomeStoreInitialState>());
       },
     );
   });

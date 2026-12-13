@@ -1,9 +1,9 @@
 import 'package:sqlite3/sqlite3.dart';
 
-import 'focus_span.dart';
+import 'focus_span_entity.dart';
 
-final class FocusSpanTable {
-  const FocusSpanTable(this._database);
+final class FocusSpanDatasource {
+  const FocusSpanDatasource(this._database);
 
   final Database _database;
 
@@ -36,7 +36,7 @@ final class FocusSpanTable {
     );
   }
 
-  List<FocusSpan> findOverlapping({
+  List<FocusSpanEntity> findOverlapping({
     required DateTime from,
     required DateTime to,
   }) {
@@ -48,7 +48,7 @@ final class FocusSpanTable {
 
     return [
       for (final row in rows)
-        FocusSpan(
+        FocusSpanEntity(
           id: row['id'] as int,
           appId: row['app_id'] as String,
           appName: row['app_name'] as String,

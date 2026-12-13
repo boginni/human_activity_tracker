@@ -1,14 +1,14 @@
 import 'package:activity_daemon/src/focus/focus_recorder.dart';
-import 'package:activity_daemon/src/focus/focused_window.dart';
+import 'package:activity_daemon/src/focus/focused_window_entity.dart';
 import 'package:activity_daemon/src/focus/focused_window_datasource.dart';
 import 'package:activity_database/activity_database.dart';
 import 'package:test/test.dart';
 
 final class FakeFocusedWindowDatasource implements FocusedWindowDatasource {
-  FocusedWindow? focusedWindow;
+  FocusedWindowEntity? focusedWindow;
 
   @override
-  Future<FocusedWindow?> getFocusedWindow() async => focusedWindow;
+  Future<FocusedWindowEntity?> getFocusedWindow() async => focusedWindow;
 }
 
 void main() {
@@ -16,12 +16,12 @@ void main() {
   late FakeFocusedWindowDatasource datasource;
   late FocusRecorder recorder;
 
-  const editor = FocusedWindow(
+  const editor = FocusedWindowEntity(
     appId: 'code.desktop',
     appName: 'Code',
     windowTitle: 'main.dart',
   );
-  const browser = FocusedWindow(
+  const browser = FocusedWindowEntity(
     appId: 'firefox.desktop',
     appName: 'Firefox',
     windowTitle: 'News',
@@ -38,7 +38,7 @@ void main() {
 
   tearDown(() => database.close());
 
-  List<FocusSpan> recordedSpans() => database.focusSpans.findOverlapping(
+  List<FocusSpanEntity> recordedSpans() => database.focusSpans.findOverlapping(
     from: start.subtract(const Duration(hours: 1)),
     to: start.add(const Duration(hours: 1)),
   );

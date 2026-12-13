@@ -1,14 +1,7 @@
 import '../../domain/dto/entities/shortened_url_entity.dart';
 import '../../domain/dto/params/shorten_url_params_entity.dart';
 
-class ShortenUrlHistoryProvider {
-  factory ShortenUrlHistoryProvider() => _instance;
-
-  ShortenUrlHistoryProvider._();
-
-  static final ShortenUrlHistoryProvider _instance =
-      ShortenUrlHistoryProvider._();
-
+class ShortenUrlHistoryStore {
   final shortenedUrlCache = <ShortenedUrlEntity>[];
 
   Future<List<ShortenedUrlEntity>> getHistory(

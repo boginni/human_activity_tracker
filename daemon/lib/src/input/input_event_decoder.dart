@@ -2,7 +2,8 @@ import 'dart:typed_data';
 
 import 'package:activity_database/activity_database.dart';
 
-// Kernel `struct input_event` on 64-bit Linux: timeval (16 bytes), type u16, code u16, value s32.
+/// Kernel `struct input_event` on 64-bit Linux: timeval (16 bytes), type u16,
+/// code u16, value s32.
 final class InputEventDecoder {
   static const int eventSizeInBytes = 24;
 
@@ -21,14 +22,15 @@ final class InputEventDecoder {
 
   final List<int> _incompleteEventBytes = [];
 
-  InputCounts decode(List<int> chunk) {
+  InputCountsEntity decode(List<int> chunk) {
     final bytes = Uint8List.fromList([..._incompleteEventBytes, ...chunk]);
     final completeEventCount = bytes.length ~/ eventSizeInBytes;
     final data = ByteData.sublistView(bytes);
-    var counts = const InputCounts();
+    var counts = const InputCountsEntity();
 
     for (var index = 0; index < completeEventCount; index++) {
       final offset = index * eventSizeInBytes;
+
       counts += _countsForEvent(
         type: data.getUint16(offset + 16, Endian.little),
         code: data.getUint16(offset + 18, Endian.little),
@@ -43,7 +45,7 @@ final class InputEventDecoder {
     return counts;
   }
 
-  InputCounts _countsForEvent({
+  InputCountsEntity _countsForEvent({
     required int type,
     required int code,
     required int value,
@@ -56,16 +58,24 @@ final class InputEventDecoder {
         code >= _firstMouseButtonCode && code <= _lastMouseButtonCode;
     final isRelativeMotion = type == _relativeAxisEventType;
 
-    if (isPress && isKeyboardKey) return const InputCounts(keyPresses: 1);
-    if (isPress && isMouseButton) return const InputCounts(mouseClicks: 1);
-    if (!isRelativeMotion) return const InputCounts();
+    if (isPress && isKeyboardKey) {
+      return const InputCountsEntity(keyPresses: 1);
+    }
+
+    if (isPress && isMouseButton) {
+      return const InputCountsEntity(mouseClicks: 1);
+    }
+
+    if (!isRelativeMotion) {
+      return const InputCountsEntity();
+    }
 
     return switch (code) {
       _verticalWheelCode ||
-      _horizontalWheelCode => InputCounts(scrollSteps: value.abs()),
+      _horizontalWheelCode => InputCountsEntity(scrollSteps: value.abs()),
       _relativeXAxisCode ||
-      _relativeYAxisCode => InputCounts(pointerDistance: value.abs()),
-      _ => const InputCounts(),
+      _relativeYAxisCode => InputCountsEntity(pointerDistance: value.abs()),
+      _ => const InputCountsEntity(),
     };
   }
 }

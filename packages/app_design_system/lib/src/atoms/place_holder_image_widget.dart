@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:app_assets/app_assets.dart';
 
-class PlaceHolderImage extends StatelessWidget {
-  const PlaceHolderImage({
+class PlaceHolderImageWidget extends StatelessWidget {
+  const PlaceHolderImageWidget({
     super.key,
     this.size,
   });

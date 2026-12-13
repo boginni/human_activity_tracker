@@ -37,7 +37,7 @@ void main() {
 
       expect(
         InputEventDecoder().decode(bytes),
-        const InputCounts(keyPresses: 1),
+        const InputCountsEntity(keyPresses: 1),
       );
     },
   );
@@ -58,7 +58,11 @@ void main() {
 
       expect(
         InputEventDecoder().decode(bytes),
-        const InputCounts(mouseClicks: 1, scrollSteps: 2, pointerDistance: 8),
+        const InputCountsEntity(
+          mouseClicks: 1,
+          scrollSteps: 2,
+          pointerDistance: 8,
+        ),
       );
     },
   );
@@ -72,8 +76,8 @@ void main() {
       final firstHalfCounts = decoder.decode(bytes.sublist(0, 10));
       final secondHalfCounts = decoder.decode(bytes.sublist(10));
 
-      expect(firstHalfCounts, const InputCounts());
-      expect(secondHalfCounts, const InputCounts(keyPresses: 1));
+      expect(firstHalfCounts, const InputCountsEntity());
+      expect(secondHalfCounts, const InputCountsEntity(keyPresses: 1));
     },
   );
 }

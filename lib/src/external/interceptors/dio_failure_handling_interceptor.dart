@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
 
-import '../../domain/environment.dart';
+import '../../domain/environment_settings.dart';
 import '../architecture/data_failures.dart';
 
 class DioFailureHandlingInterceptor extends Interceptor {
-  DioFailureHandlingInterceptor();
+  DioFailureHandlingInterceptor(this.environment);
+
+  final EnvironmentSettings environment;
 
   bool validateStatus(int? status) {
     return status != null && (status >= 200 && status < 300);
@@ -14,7 +16,7 @@ class DioFailureHandlingInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     super.onRequest(
       options.copyWith(
-        baseUrl: Environment.baseUrl,
+        baseUrl: environment.baseUrl,
         connectTimeout: const Duration(seconds: 5),
         receiveTimeout: const Duration(seconds: 7),
         sendTimeout: const Duration(seconds: 5),

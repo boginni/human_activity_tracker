@@ -1,16 +1,16 @@
 import 'package:sqlite3/sqlite3.dart';
 
-import 'input_counts.dart';
-import 'input_minute.dart';
+import 'input_counts_entity.dart';
+import 'input_minute_entity.dart';
 
-final class InputMinuteTable {
-  const InputMinuteTable(this._database);
+final class InputMinuteDatasource {
+  const InputMinuteDatasource(this._database);
 
   final Database _database;
 
   void addCounts({
     required DateTime minuteStartedAt,
-    required InputCounts counts,
+    required InputCountsEntity counts,
   }) {
     _database.execute(
       '''
@@ -32,7 +32,7 @@ final class InputMinuteTable {
     );
   }
 
-  List<InputMinute> findBetween({
+  List<InputMinuteEntity> findBetween({
     required DateTime from,
     required DateTime to,
   }) {
@@ -44,11 +44,11 @@ final class InputMinuteTable {
 
     return [
       for (final row in rows)
-        InputMinute(
+        InputMinuteEntity(
           minuteStartedAt: DateTime.fromMillisecondsSinceEpoch(
             row['minute_started_at'] as int,
           ),
-          counts: InputCounts(
+          counts: InputCountsEntity(
             keyPresses: row['key_presses'] as int,
             mouseClicks: row['mouse_clicks'] as int,
             scrollSteps: row['scroll_steps'] as int,

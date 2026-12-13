@@ -1,17 +1,15 @@
-final class FocusSpan {
-  const FocusSpan({
+import 'presence_state_enum.dart';
+
+final class PresenceSpanEntity {
+  const PresenceSpanEntity({
     required this.id,
-    required this.appId,
-    required this.appName,
-    required this.windowTitle,
+    required this.state,
     required this.startedAt,
     required this.endedAt,
   });
 
   final int id;
-  final String appId;
-  final String appName;
-  final String windowTitle;
+  final PresenceStateEnum state;
   final DateTime startedAt;
   final DateTime endedAt;
 

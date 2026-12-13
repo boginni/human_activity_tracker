@@ -18,6 +18,7 @@ final class ActivityDatabaseConnector {
     Directory(File(databasePath).parent.path).createSync(recursive: true);
 
     final database = sqlite3.open(databasePath);
+
     database.execute('PRAGMA journal_mode = WAL;');
     database.execute('PRAGMA synchronous = NORMAL;');
     database.execute('PRAGMA busy_timeout = ${busyTimeout.inMilliseconds};');
@@ -28,6 +29,7 @@ final class ActivityDatabaseConnector {
 
   ActivityDatabase openForReading() {
     final database = sqlite3.open(databasePath, mode: OpenMode.readOnly);
+
     database.execute('PRAGMA busy_timeout = ${busyTimeout.inMilliseconds};');
 
     return ActivityDatabase(database);
@@ -35,6 +37,7 @@ final class ActivityDatabaseConnector {
 
   ActivityDatabase openInMemory() {
     final database = sqlite3.openInMemory();
+
     const ActivityDatabaseMigrations().migrate(database);
 
     return ActivityDatabase(database);

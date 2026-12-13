@@ -6,33 +6,33 @@ import 'package:activity_database/activity_database.dart';
 
 import '../logging/daemon_log.dart';
 import '../logging/repeated_failure_log.dart';
-import 'input_device.dart';
-import 'input_device_finder.dart';
+import 'input_device_entity.dart';
+import 'input_device_datasource.dart';
 import 'input_device_reading_isolate.dart';
 
 final class InputDeviceWatcher {
   InputDeviceWatcher(
-    this._inputDeviceFinder,
+    this._inputDeviceDatasource,
     this._log, {
     required this.deviceAccessFailureLog,
     this.rescanInterval = const Duration(seconds: 30),
   });
 
-  final InputDeviceFinder _inputDeviceFinder;
+  final InputDeviceDatasource _inputDeviceDatasource;
   final DaemonLog _log;
   final RepeatedFailureLog deviceAccessFailureLog;
   final Duration rescanInterval;
-  final StreamController<InputCounts> _countsController =
+  final StreamController<InputCountsEntity> _countsController =
       StreamController.broadcast();
   final Map<String, Isolate> _readingIsolatesByEventPath = {};
   final ReceivePort _countsPort = ReceivePort();
   Timer? _rescanTimer;
 
-  Stream<InputCounts> get counts => _countsController.stream;
+  Stream<InputCountsEntity> get counts => _countsController.stream;
 
   Future<void> start() async {
     _countsPort.listen(
-      (counts) => _countsController.add(counts as InputCounts),
+      (counts) => _countsController.add(counts as InputCountsEntity),
     );
     await _startReadingNewDevices();
     _rescanTimer = Timer.periodic(
@@ -43,15 +43,17 @@ final class InputDeviceWatcher {
 
   void stop() {
     _rescanTimer?.cancel();
+
     for (final isolate in _readingIsolatesByEventPath.values) {
       isolate.kill(priority: Isolate.immediate);
     }
+
     _readingIsolatesByEventPath.clear();
     _countsPort.close();
   }
 
   Future<void> _startReadingNewDevices() async {
-    final devices = await _inputDeviceFinder.findKeyboardsAndMice();
+    final devices = await _inputDeviceDatasource.findKeyboardsAndMice();
     final newDevices = devices.where(
       (device) => !_readingIsolatesByEventPath.containsKey(device.eventPath),
     );
@@ -61,7 +63,7 @@ final class InputDeviceWatcher {
     }
   }
 
-  Future<void> _startReading(InputDevice device) async {
+  Future<void> _startReading(InputDeviceEntity device) async {
     try {
       File(device.eventPath).openSync().closeSync();
       deviceAccessFailureLog.reportSuccess();
@@ -73,13 +75,14 @@ final class InputDeviceWatcher {
     final exitPort = ReceivePort();
     final isolate = await Isolate.spawn(
       readInputDevice,
-      InputDeviceReadingRequest(
+      InputDeviceReadingParams(
         eventPath: device.eventPath,
         countsPort: _countsPort.sendPort,
       ),
       onExit: exitPort.sendPort,
       debugName: 'input ${device.eventPath}',
     );
+
     _readingIsolatesByEventPath[device.eventPath] = isolate;
     _log.info('Counting input from ${device.name} (${device.eventPath})');
 

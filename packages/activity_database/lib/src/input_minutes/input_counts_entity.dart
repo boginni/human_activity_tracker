@@ -1,5 +1,5 @@
-final class InputCounts {
-  const InputCounts({
+final class InputCountsEntity {
+  const InputCountsEntity({
     this.keyPresses = 0,
     this.mouseClicks = 0,
     this.scrollSteps = 0,
@@ -17,16 +17,17 @@ final class InputCounts {
       scrollSteps == 0 &&
       pointerDistance == 0;
 
-  InputCounts operator +(InputCounts other) => InputCounts(
-    keyPresses: keyPresses + other.keyPresses,
-    mouseClicks: mouseClicks + other.mouseClicks,
-    scrollSteps: scrollSteps + other.scrollSteps,
-    pointerDistance: pointerDistance + other.pointerDistance,
-  );
+  InputCountsEntity operator +(InputCountsEntity otherCounts) =>
+      InputCountsEntity(
+        keyPresses: keyPresses + otherCounts.keyPresses,
+        mouseClicks: mouseClicks + otherCounts.mouseClicks,
+        scrollSteps: scrollSteps + otherCounts.scrollSteps,
+        pointerDistance: pointerDistance + otherCounts.pointerDistance,
+      );
 
   @override
   bool operator ==(Object other) =>
-      other is InputCounts &&
+      other is InputCountsEntity &&
       other.keyPresses == keyPresses &&
       other.mouseClicks == mouseClicks &&
       other.scrollSteps == scrollSteps &&
@@ -38,6 +39,6 @@ final class InputCounts {
 
   @override
   String toString() =>
-      'InputCounts(keyPresses: $keyPresses, mouseClicks: $mouseClicks, '
+      'InputCountsEntity(keyPresses: $keyPresses, mouseClicks: $mouseClicks, '
       'scrollSteps: $scrollSteps, pointerDistance: $pointerDistance)';
 }

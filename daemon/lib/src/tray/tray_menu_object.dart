@@ -1,9 +1,9 @@
 import 'package:dbus/dbus.dart';
 
-import '../tracking/tracking_switch.dart';
+import '../tracking/tracking_store.dart';
 
 final class TrayMenuObject extends DBusObject {
-  TrayMenuObject({required this.trackingSwitch, required this.onQuitClicked})
+  TrayMenuObject({required this.trackingStore, required this.onQuitClicked})
     : super(DBusObjectPath('/MenuBar'));
 
   static const String _interfaceName = 'com.canonical.dbusmenu';
@@ -19,7 +19,7 @@ final class TrayMenuObject extends DBusObject {
     _quitItemId,
   ];
 
-  final TrackingSwitch trackingSwitch;
+  final TrackingStore trackingStore;
   final void Function() onQuitClicked;
   int _layoutRevision = 1;
 
@@ -32,7 +32,7 @@ final class TrayMenuObject extends DBusObject {
   }
 
   Map<String, DBusValue> _itemProperties(int id) {
-    final isPaused = trackingSwitch.isPaused;
+    final isPaused = trackingStore.isPaused;
 
     return switch (id) {
       _rootId => {'children-display': const DBusString('submenu')},
@@ -66,7 +66,7 @@ final class TrayMenuObject extends DBusObject {
 
     switch (id) {
       case _togglePausedItemId:
-        trackingSwitch.togglePaused();
+        trackingStore.togglePaused();
       case _quitItemId:
         onQuitClicked();
     }
@@ -83,12 +83,14 @@ final class TrayMenuObject extends DBusObject {
     switch (methodCall.name) {
       case 'GetLayout':
         final parentId = arguments[0].asInt32();
+
         return DBusMethodSuccessResponse([
           DBusUint32(_layoutRevision),
           _layoutItem(parentId),
         ]);
       case 'GetGroupProperties':
         final ids = (arguments[0] as DBusArray).mapInt32();
+
         return DBusMethodSuccessResponse([
           DBusArray(DBusSignature('(ia{sv})'), [
             for (final id in ids)
@@ -102,6 +104,7 @@ final class TrayMenuObject extends DBusObject {
         final value = _itemProperties(
           arguments[0].asInt32(),
         )[arguments[1].asString()];
+
         if (value == null) return DBusMethodErrorResponse.invalidArgs();
         return DBusMethodSuccessResponse([DBusVariant(value)]);
       case 'Event':
@@ -110,8 +113,10 @@ final class TrayMenuObject extends DBusObject {
       case 'EventGroup':
         for (final event in (arguments[0] as DBusArray).children) {
           final [id, eventId, _, _] = (event as DBusStruct).children;
+
           _handleEvent(id.asInt32(), eventId.asString());
         }
+
         return DBusMethodSuccessResponse([DBusArray.int32([])]);
       case 'AboutToShow':
         return DBusMethodSuccessResponse([const DBusBoolean(false)]);
@@ -135,6 +140,7 @@ final class TrayMenuObject extends DBusObject {
   @override
   Future<DBusMethodResponse> getProperty(String interface, String name) async {
     final value = _menuProperties[name];
+
     if (interface != _interfaceName || value == null) {
       return DBusMethodErrorResponse.unknownProperty();
     }

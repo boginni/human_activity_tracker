@@ -1,32 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class MaterialTheme {
-  const MaterialTheme();
-
-  ThemeData getTheme(
-    ThemeData base, {
-    bool usesCustomFont = true,
-  }) {
-    final colorScheme = base.colorScheme;
-
-    return base.copyWith(
+extension AppThemeExtension on ThemeData {
+  ThemeData withAppTheme({bool usesCustomFont = true}) {
+    return copyWith(
       textTheme: usesCustomFont
-          ? GoogleFonts.poppinsTextTheme(base.textTheme)
-          : base.textTheme,
+          ? GoogleFonts.poppinsTextTheme(textTheme)
+          : textTheme,
       appBarTheme: const AppBarTheme(
         elevation: 0,
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        fillColor: base.colorScheme.surfaceContainerHighest,
+        fillColor: colorScheme.surfaceContainerHighest,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide(
-            color: base.colorScheme.outlineVariant,
+            color: colorScheme.outlineVariant,
           ),
         ),
         contentPadding: const EdgeInsets.symmetric(

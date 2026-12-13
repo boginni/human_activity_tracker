@@ -11,6 +11,7 @@ class DeviceRuntimeDatasource {
 
   Future<String?> getClipboardData() async {
     final data = await Clipboard.getData('text/plain');
+
     return data?.text;
   }
 }

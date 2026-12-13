@@ -1,7 +1,7 @@
 import 'package:path/path.dart' as p;
 
-final class ActivityDatabaseLocation {
-  const ActivityDatabaseLocation({
+final class ActivityDatabaseSettings {
+  const ActivityDatabaseSettings({
     required this.environment,
     this.applicationFolderName = 'human_activity_tracker',
     this.databaseFileName = 'activity.db',

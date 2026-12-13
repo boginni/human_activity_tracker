@@ -1,6 +1,6 @@
 import 'package:activity_daemon/src/presence/presence_datasource.dart';
 import 'package:activity_daemon/src/presence/presence_recorder.dart';
-import 'package:activity_daemon/src/tracking/tracking_switch.dart';
+import 'package:activity_daemon/src/tracking/tracking_store.dart';
 import 'package:activity_database/activity_database.dart';
 import 'package:test/test.dart';
 
@@ -18,7 +18,7 @@ final class FakePresenceDatasource implements PresenceDatasource {
 void main() {
   late ActivityDatabase database;
   late FakePresenceDatasource datasource;
-  late TrackingSwitch trackingSwitch;
+  late TrackingStore trackingStore;
   late PresenceRecorder recorder;
 
   final start = DateTime(2026, 12, 9, 9);
@@ -28,21 +28,22 @@ void main() {
   setUp(() {
     database = const ActivityDatabaseConnector(databasePath: '').openInMemory();
     datasource = FakePresenceDatasource();
-    trackingSwitch = TrackingSwitch();
+    trackingStore = TrackingStore();
     recorder = PresenceRecorder(
       datasource,
       database.presenceSpans,
-      trackingSwitch: trackingSwitch,
+      trackingStore: trackingStore,
       idleThreshold: const Duration(seconds: 60),
     );
   });
 
   tearDown(() => database.close());
 
-  List<PresenceSpan> recordedSpans() => database.presenceSpans.findOverlapping(
-    from: start.subtract(const Duration(hours: 1)),
-    to: start.add(const Duration(hours: 1)),
-  );
+  List<PresenceSpanEntity> recordedSpans() =>
+      database.presenceSpans.findOverlapping(
+        from: start.subtract(const Duration(hours: 1)),
+        to: start.add(const Duration(hours: 1)),
+      );
 
   test(
     'given the user stops touching input when idle is detected then the active span is cut back to when idle began',
@@ -77,7 +78,7 @@ void main() {
   test(
     'given tracking is paused when recording then the state is paused without asking the datasource',
     () async {
-      trackingSwitch.togglePaused();
+      trackingStore.togglePaused();
 
       final state = await recorder.recordHeartbeat(secondsAfterStart(0));
 

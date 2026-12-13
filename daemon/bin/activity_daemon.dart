@@ -4,14 +4,14 @@ import 'dart:io';
 import 'package:activity_daemon/src/activity_daemon.dart';
 import 'package:activity_daemon/src/focus/focus_recorder.dart';
 import 'package:activity_daemon/src/focus/gnome_shell_focused_window_datasource.dart';
-import 'package:activity_daemon/src/input/input_device_finder.dart';
+import 'package:activity_daemon/src/input/input_device_datasource.dart';
 import 'package:activity_daemon/src/input/input_device_watcher.dart';
 import 'package:activity_daemon/src/input/input_recorder.dart';
 import 'package:activity_daemon/src/logging/daemon_log.dart';
 import 'package:activity_daemon/src/logging/repeated_failure_log.dart';
 import 'package:activity_daemon/src/presence/gnome_presence_datasource.dart';
 import 'package:activity_daemon/src/presence/presence_recorder.dart';
-import 'package:activity_daemon/src/tracking/tracking_switch.dart';
+import 'package:activity_daemon/src/tracking/tracking_store.dart';
 import 'package:activity_daemon/src/tray/tray_icon.dart';
 import 'package:activity_database/activity_database.dart';
 import 'package:dbus/dbus.dart';
@@ -30,18 +30,18 @@ Future<void> main() async {
     exit(1);
   }
 
-  final location = ActivityDatabaseLocation(environment: Platform.environment);
+  final location = ActivityDatabaseSettings(environment: Platform.environment);
   final database = ActivityDatabaseConnector(
     databasePath: location.databasePath,
   ).openForWriting();
-  final trackingSwitch = TrackingSwitch();
+  final trackingStore = TrackingStore();
 
   final inputRecorder = InputRecorder(
     database.inputMinutes,
-    trackingSwitch: trackingSwitch,
+    trackingStore: trackingStore,
   );
   final inputDeviceWatcher = InputDeviceWatcher(
-    const InputDeviceFinder(),
+    const InputDeviceDatasource(),
     log,
     deviceAccessFailureLog: RepeatedFailureLog(
       log,
@@ -52,7 +52,7 @@ Future<void> main() async {
     PresenceRecorder(
       GnomePresenceDatasource(sessionBus),
       database.presenceSpans,
-      trackingSwitch: trackingSwitch,
+      trackingStore: trackingStore,
     ),
     FocusRecorder(
       GnomeShellFocusedWindowDatasource(sessionBus),
@@ -71,7 +71,7 @@ Future<void> main() async {
   );
   final trayIcon = TrayIcon(
     sessionBus,
-    trackingSwitch: trackingSwitch,
+    trackingStore: trackingStore,
     onQuitClicked: daemon.stop,
   );
 

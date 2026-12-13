@@ -1,21 +1,21 @@
 import 'package:activity_database/activity_database.dart';
 
-import '../tracking/tracking_switch.dart';
+import '../tracking/tracking_store.dart';
 
 final class InputRecorder {
   InputRecorder(
-    this._inputMinuteTable, {
-    required this.trackingSwitch,
+    this._inputMinuteDatasource, {
+    required this.trackingStore,
     this.currentTime = DateTime.now,
   });
 
-  final InputMinuteTable _inputMinuteTable;
-  final TrackingSwitch trackingSwitch;
+  final InputMinuteDatasource _inputMinuteDatasource;
+  final TrackingStore trackingStore;
   final DateTime Function() currentTime;
-  final Map<DateTime, InputCounts> _pendingCountsByMinute = {};
+  final Map<DateTime, InputCountsEntity> _pendingCountsByMinute = {};
 
-  void addCounts(InputCounts counts) {
-    if (trackingSwitch.isPaused) return;
+  void addCounts(InputCountsEntity counts) {
+    if (trackingStore.isPaused) return;
 
     final now = currentTime();
     final minuteStartedAt = DateTime(
@@ -25,6 +25,7 @@ final class InputRecorder {
       now.hour,
       now.minute,
     );
+
     _pendingCountsByMinute.update(
       minuteStartedAt,
       (pendingCounts) => pendingCounts + counts,
@@ -35,11 +36,12 @@ final class InputRecorder {
   void flush() {
     for (final MapEntry(key: minuteStartedAt, value: counts)
         in _pendingCountsByMinute.entries) {
-      _inputMinuteTable.addCounts(
+      _inputMinuteDatasource.addCounts(
         minuteStartedAt: minuteStartedAt,
         counts: counts,
       );
     }
+
     _pendingCountsByMinute.clear();
   }
 }

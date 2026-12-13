@@ -1,5 +1,5 @@
-import 'focused_window.dart';
+import 'focused_window_entity.dart';
 
 abstract interface class FocusedWindowDatasource {
-  Future<FocusedWindow?> getFocusedWindow();
+  Future<FocusedWindowEntity?> getFocusedWindow();
 }

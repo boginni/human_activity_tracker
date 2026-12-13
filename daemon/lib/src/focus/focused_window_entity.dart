@@ -1,5 +1,5 @@
-final class FocusedWindow {
-  const FocusedWindow({
+final class FocusedWindowEntity {
+  const FocusedWindowEntity({
     required this.appId,
     required this.appName,
     required this.windowTitle,
@@ -11,7 +11,7 @@ final class FocusedWindow {
 
   @override
   bool operator ==(Object other) =>
-      other is FocusedWindow &&
+      other is FocusedWindowEntity &&
       other.appId == appId &&
       other.appName == appName &&
       other.windowTitle == windowTitle;

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-final class TrackingSwitch {
+final class TrackingStore {
   final StreamController<bool> _pausedChanges = StreamController.broadcast();
   bool _isPaused = false;
 

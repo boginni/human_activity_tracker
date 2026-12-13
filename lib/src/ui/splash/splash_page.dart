@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 
-import '../shell/shell_routes.dart';
+import '../shell/shell_route.dart';
 import 'splash_controller.dart';
 import 'splash_store.dart';
 
@@ -36,7 +36,7 @@ class _SplashPageState extends State<SplashPage> {
 
   Future<void> initialize() async {
     try {
-      await controller.appController.init();
+      await controller.init();
     } finally {
       await navigate();
     }
@@ -54,6 +54,7 @@ class _SplashPageState extends State<SplashPage> {
         return Scaffold(
           body: SafeArea(
             child: switch (store.state) {
+              SplashStoreInitialState() => const Offstage(),
               SplashStoreLoadingState() => const Center(
                 child: CircularProgressIndicator(),
               ),

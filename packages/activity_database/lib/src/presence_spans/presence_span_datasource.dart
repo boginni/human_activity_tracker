@@ -1,10 +1,10 @@
 import 'package:sqlite3/sqlite3.dart';
 
-import 'presence_span.dart';
+import 'presence_span_entity.dart';
 import 'presence_state_enum.dart';
 
-final class PresenceSpanTable {
-  const PresenceSpanTable(this._database);
+final class PresenceSpanDatasource {
+  const PresenceSpanDatasource(this._database);
 
   final Database _database;
 
@@ -32,7 +32,7 @@ final class PresenceSpanTable {
     );
   }
 
-  List<PresenceSpan> findOverlapping({
+  List<PresenceSpanEntity> findOverlapping({
     required DateTime from,
     required DateTime to,
   }) {
@@ -44,7 +44,7 @@ final class PresenceSpanTable {
 
     return [
       for (final row in rows)
-        PresenceSpan(
+        PresenceSpanEntity(
           id: row['id'] as int,
           state: PresenceStateEnum.values.byName(row['state'] as String),
           startedAt: DateTime.fromMillisecondsSinceEpoch(

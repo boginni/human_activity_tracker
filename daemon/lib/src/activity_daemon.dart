@@ -59,6 +59,7 @@ final class ActivityDaemon {
   Future<PresenceStateEnum?> _recordPresence(DateTime now) async {
     try {
       final presenceState = await _presenceRecorder.recordHeartbeat(now);
+
       presenceFailureLog.reportSuccess();
       return presenceState;
     } catch (error) {

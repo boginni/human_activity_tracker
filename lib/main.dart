@@ -10,12 +10,12 @@ void main() {
 
   AppDependencies.init();
 
-  runApp(
-    AppWidget(
-      controller: AppController(
-        AppDependencies.get(),
-        appRoutes: AppRoutes(),
-      ),
-    ),
+  final controller = AppController(
+    AppDependencies.get(),
+    appRoutes: AppRoutes(),
   );
+
+  AppDependencies.registerSingleton(controller);
+
+  runApp(AppWidget(controller: controller));
 }

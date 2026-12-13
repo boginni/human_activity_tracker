@@ -1,44 +1,45 @@
 import 'package:activity_database/activity_database.dart';
 
-import '../tracking/tracking_switch.dart';
+import '../tracking/tracking_store.dart';
+import 'open_presence_span_entity.dart';
 import 'presence_datasource.dart';
 
 final class PresenceRecorder {
   PresenceRecorder(
     this._presenceDatasource,
-    this._presenceSpanTable, {
-    required this.trackingSwitch,
+    this._presenceSpanDatasource, {
+    required this.trackingStore,
     this.idleThreshold = const Duration(minutes: 3),
     this.maximumHeartbeatGap = const Duration(seconds: 10),
   });
 
   final PresenceDatasource _presenceDatasource;
-  final PresenceSpanTable _presenceSpanTable;
-  final TrackingSwitch trackingSwitch;
+  final PresenceSpanDatasource _presenceSpanDatasource;
+  final TrackingStore trackingStore;
   final Duration idleThreshold;
   final Duration maximumHeartbeatGap;
-  _OpenPresenceSpan? _openSpan;
+  OpenPresenceSpanEntity? _openSpan;
 
   Future<PresenceStateEnum> recordHeartbeat(DateTime now) async {
-    if (trackingSwitch.isPaused) {
-      _record(PresenceStateEnum.paused, now: now, idleTime: Duration.zero);
+    if (trackingStore.isPaused) {
+      _recordState(PresenceStateEnum.paused, now: now, idleTime: Duration.zero);
       return PresenceStateEnum.paused;
     }
 
     final idleTime = await _presenceDatasource.getIdleTime();
     final isScreenLocked = await _presenceDatasource.isScreenLocked();
     final isIdle = idleTime >= idleThreshold;
-    final state = switch ((isScreenLocked, isIdle)) {
-      (true, _) => PresenceStateEnum.locked,
-      (false, true) => PresenceStateEnum.idle,
-      (false, false) => PresenceStateEnum.active,
-    };
+    final unlockedState = isIdle
+        ? PresenceStateEnum.idle
+        : PresenceStateEnum.active;
+    final state = isScreenLocked ? PresenceStateEnum.locked : unlockedState;
 
-    _record(state, now: now, idleTime: idleTime);
+    _recordState(state, now: now, idleTime: idleTime);
+
     return state;
   }
 
-  void _record(
+  void _recordState(
     PresenceStateEnum state, {
     required DateTime now,
     required Duration idleTime,
@@ -46,8 +47,11 @@ final class PresenceRecorder {
     final continuingSpan = _continuingSpanAt(now);
 
     if (continuingSpan != null && continuingSpan.state == state) {
-      _presenceSpanTable.updateEndedAt(id: continuingSpan.id, endedAt: now);
-      continuingSpan.lastSeenAt = now;
+      _presenceSpanDatasource.updateEndedAt(
+        id: continuingSpan.id,
+        endedAt: now,
+      );
+      _openSpan = continuingSpan.seenAt(now);
       return;
     }
 
@@ -63,12 +67,13 @@ final class PresenceRecorder {
       );
     }
 
-    final id = _presenceSpanTable.insert(
+    final id = _presenceSpanDatasource.insert(
       state: state,
       startedAt: startedAt,
       endedAt: now,
     );
-    _openSpan = _OpenPresenceSpan(
+
+    _openSpan = OpenPresenceSpanEntity(
       id: id,
       state: state,
       startedAt: startedAt,
@@ -77,13 +82,14 @@ final class PresenceRecorder {
   }
 
   DateTime _endActiveSpanWhenIdleBegan(
-    _OpenPresenceSpan activeSpan, {
+    OpenPresenceSpanEntity activeSpan, {
     required DateTime idleStartedAt,
   }) {
     final activeSpanEndedAt = idleStartedAt.isAfter(activeSpan.startedAt)
         ? idleStartedAt
         : activeSpan.startedAt;
-    _presenceSpanTable.updateEndedAt(
+
+    _presenceSpanDatasource.updateEndedAt(
       id: activeSpan.id,
       endedAt: activeSpanEndedAt,
     );
@@ -91,8 +97,9 @@ final class PresenceRecorder {
     return activeSpanEndedAt;
   }
 
-  _OpenPresenceSpan? _continuingSpanAt(DateTime now) {
+  OpenPresenceSpanEntity? _continuingSpanAt(DateTime now) {
     final openSpan = _openSpan;
+
     if (openSpan == null) return null;
 
     final isWithinHeartbeatGap =
@@ -100,18 +107,4 @@ final class PresenceRecorder {
 
     return isWithinHeartbeatGap ? openSpan : null;
   }
-}
-
-final class _OpenPresenceSpan {
-  _OpenPresenceSpan({
-    required this.id,
-    required this.state,
-    required this.startedAt,
-    required this.lastSeenAt,
-  });
-
-  final int id;
-  final PresenceStateEnum state;
-  final DateTime startedAt;
-  DateTime lastSeenAt;
 }

@@ -64,11 +64,11 @@ void main() {
     () {
       database.inputMinutes.addCounts(
         minuteStartedAt: nineOClock,
-        counts: const InputCounts(keyPresses: 10, mouseClicks: 1),
+        counts: const InputCountsEntity(keyPresses: 10, mouseClicks: 1),
       );
       database.inputMinutes.addCounts(
         minuteStartedAt: nineOClock,
-        counts: const InputCounts(keyPresses: 5, scrollSteps: 3),
+        counts: const InputCountsEntity(keyPresses: 5, scrollSteps: 3),
       );
 
       final minutes = database.inputMinutes.findBetween(
@@ -78,7 +78,7 @@ void main() {
 
       expect(
         minutes.single.counts,
-        const InputCounts(keyPresses: 15, mouseClicks: 1, scrollSteps: 3),
+        const InputCountsEntity(keyPresses: 15, mouseClicks: 1, scrollSteps: 3),
       );
     },
   );
@@ -86,7 +86,7 @@ void main() {
   test(
     'given no XDG_DATA_HOME when resolving the location then it falls back to the home share folder',
     () {
-      const location = ActivityDatabaseLocation(
+      const location = ActivityDatabaseSettings(
         environment: {'HOME': '/home/someone'},
       );
 

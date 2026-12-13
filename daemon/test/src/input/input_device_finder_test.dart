@@ -1,4 +1,4 @@
-import 'package:activity_daemon/src/input/input_device_finder.dart';
+import 'package:activity_daemon/src/input/input_device_datasource.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -27,7 +27,7 @@ B: EV=1f
   test(
     'given power buttons and media keys when parsing then only real keyboards and mice are returned',
     () {
-      final devices = const InputDeviceFinder().parseKeyboardsAndMice(
+      final devices = const InputDeviceDatasource().parseKeyboardsAndMice(
         devicesList,
       );
 

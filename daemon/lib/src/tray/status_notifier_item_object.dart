@@ -1,17 +1,17 @@
 import 'package:dbus/dbus.dart';
 
-import '../tracking/tracking_switch.dart';
+import '../tracking/tracking_store.dart';
 
 final class StatusNotifierItemObject extends DBusObject {
   StatusNotifierItemObject({
-    required this.trackingSwitch,
+    required this.trackingStore,
     required this.menuPath,
   }) : super(DBusObjectPath('/StatusNotifierItem'));
 
   static const String _interfaceName = 'org.kde.StatusNotifierItem';
   static const String _title = 'Human Activity Tracker';
 
-  final TrackingSwitch trackingSwitch;
+  final TrackingStore trackingStore;
   final DBusObjectPath menuPath;
 
   Future<void> notifyIconChanged() async {
@@ -20,7 +20,7 @@ final class StatusNotifierItemObject extends DBusObject {
   }
 
   Map<String, DBusValue> get _properties {
-    final isPaused = trackingSwitch.isPaused;
+    final isPaused = trackingStore.isPaused;
     final iconName = isPaused
         ? 'media-playback-pause-symbolic'
         : 'media-record-symbolic';
@@ -65,6 +65,7 @@ final class StatusNotifierItemObject extends DBusObject {
   @override
   Future<DBusMethodResponse> getProperty(String interface, String name) async {
     final value = _properties[name];
+
     if (interface != _interfaceName || value == null) {
       return DBusMethodErrorResponse.unknownProperty();
     }

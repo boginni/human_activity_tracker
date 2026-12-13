@@ -39,6 +39,7 @@ class ShellRoute extends AppRoute {
     homeController: HomeController(
       AppDependencies.get(),
       AppDependencies.get(),
+      AppDependencies.get(),
       store: homeStore,
       shortenHistoryStore: shortenHistoryStore,
     ),

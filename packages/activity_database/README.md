@@ -18,7 +18,7 @@ Times are Unix milliseconds. Gaps between spans mean the collector was not runni
 ## Usage
 
 ```dart
-final location = ActivityDatabaseLocation(environment: Platform.environment);
+final location = ActivityDatabaseSettings(environment: Platform.environment);
 final connector = ActivityDatabaseConnector(databasePath: location.databasePath);
 
 final writer = connector.openForWriting(); // creates the file and migrates; one writer only

@@ -9,4 +9,9 @@ class SplashController {
     this.appController, {
     required this.store,
   });
+
+  Future<void> init() async {
+    store.state = SplashStoreState.loading();
+    await appController.init();
+  }
 }

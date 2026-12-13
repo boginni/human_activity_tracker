@@ -1,19 +1,19 @@
 import 'package:activity_database/activity_database.dart';
 
-import 'focused_window.dart';
 import 'focused_window_datasource.dart';
+import 'open_focus_span_entity.dart';
 
 final class FocusRecorder {
   FocusRecorder(
     this._focusedWindowDatasource,
-    this._focusSpanTable, {
+    this._focusSpanDatasource, {
     this.maximumHeartbeatGap = const Duration(seconds: 10),
   });
 
   final FocusedWindowDatasource _focusedWindowDatasource;
-  final FocusSpanTable _focusSpanTable;
+  final FocusSpanDatasource _focusSpanDatasource;
   final Duration maximumHeartbeatGap;
-  _OpenFocusSpan? _openSpan;
+  OpenFocusSpanEntity? _openSpan;
 
   Future<void> recordHeartbeat(DateTime now) async {
     final focusedWindow = await _focusedWindowDatasource.getFocusedWindow();
@@ -26,26 +26,32 @@ final class FocusRecorder {
     final continuingSpan = _continuingSpanAt(now);
 
     if (continuingSpan != null && continuingSpan.window == focusedWindow) {
-      _focusSpanTable.updateEndedAt(id: continuingSpan.id, endedAt: now);
-      continuingSpan.lastSeenAt = now;
+      _focusSpanDatasource.updateEndedAt(id: continuingSpan.id, endedAt: now);
+      _openSpan = continuingSpan.seenAt(now);
       return;
     }
 
     final startedAt = continuingSpan?.lastSeenAt ?? now;
-    final id = _focusSpanTable.insert(
+    final id = _focusSpanDatasource.insert(
       appId: focusedWindow.appId,
       appName: focusedWindow.appName,
       windowTitle: focusedWindow.windowTitle,
       startedAt: startedAt,
       endedAt: now,
     );
-    _openSpan = _OpenFocusSpan(id: id, window: focusedWindow, lastSeenAt: now);
+
+    _openSpan = OpenFocusSpanEntity(
+      id: id,
+      window: focusedWindow,
+      lastSeenAt: now,
+    );
   }
 
   void closeOpenSpan() => _openSpan = null;
 
-  _OpenFocusSpan? _continuingSpanAt(DateTime now) {
+  OpenFocusSpanEntity? _continuingSpanAt(DateTime now) {
     final openSpan = _openSpan;
+
     if (openSpan == null) return null;
 
     final isWithinHeartbeatGap =
@@ -53,16 +59,4 @@ final class FocusRecorder {
 
     return isWithinHeartbeatGap ? openSpan : null;
   }
-}
-
-final class _OpenFocusSpan {
-  _OpenFocusSpan({
-    required this.id,
-    required this.window,
-    required this.lastSeenAt,
-  });
-
-  final int id;
-  final FocusedWindow window;
-  DateTime lastSeenAt;
 }
